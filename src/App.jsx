@@ -11,6 +11,7 @@ import FeedbackPage from './pages/FeedbackPage'
 import AdminFeedback from './pages/AdminFeedback'
 import CustomerFeedbackSection from './components/CustomerFeedbackSection'
 import BrandFooter from './components/BrandFooter'
+import { Helmet } from 'react-helmet-async'
 
 import AdminLogin from './pages/AdminLogin'
 import AdminCategories from './pages/AdminCategories'
@@ -133,6 +134,36 @@ function HomePage() {
   const t = content[language]
 
   return (
+  <>
+    <Helmet>
+      <title>Aradhana Invitation | Premium Digital Invitations Worldwide</title>
+
+      <meta
+        name="description"
+        content="Create beautiful digital wedding, engagement, birthday and corporate invitations with Aradhana Invitation. Explore custom designs and video invitations worldwide."
+      />
+
+      <link
+        rel="canonical"
+        href="https://aradhana-invitation.vercel.app/"
+      />
+
+      <meta
+        property="og:title"
+        content="Aradhana Invitation | Premium Digital Invitations Worldwide"
+      />
+
+      <meta
+        property="og:description"
+        content="Discover beautiful digital wedding, engagement, birthday and corporate invitations with Aradhana Invitation."
+      />
+
+      <meta
+        property="og:url"
+        content="https://aradhana-invitation.vercel.app/"
+      />
+    </Helmet>
+
     <div className="storefront min-h-screen text-[#42332f]">
 
       {/* Announcement */}
@@ -441,6 +472,7 @@ function HomePage() {
       </div>
 
     </div>
+    </>
   )
 }
 

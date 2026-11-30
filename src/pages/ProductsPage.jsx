@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import BrandFooter from '../components/BrandFooter'
+import { Helmet } from 'react-helmet-async'
 import {
   ShoppingCart,
   Plus,
@@ -224,6 +225,36 @@ Please provide more details.`
 
 
   return (
+  <>
+    <Helmet>
+      <title>Digital Invitation Designs | Aradhana Invitation</title>
+
+      <meta
+        name="description"
+        content="Explore digital wedding, engagement, birthday and corporate invitation designs at Aradhana Invitation. Discover elegant custom invitations and video invitations for every occasion."
+      />
+
+      <link
+        rel="canonical"
+        href="https://aradhana-invitation.vercel.app/products"
+      />
+
+      <meta
+        property="og:title"
+        content="Digital Invitation Designs | Aradhana Invitation"
+      />
+
+      <meta
+        property="og:description"
+        content="Explore beautiful digital wedding, engagement, birthday and corporate invitations with Aradhana Invitation."
+      />
+
+      <meta
+        property="og:url"
+        content="https://aradhana-invitation.vercel.app/products"
+      />
+    </Helmet>
+
     <div className="catalog-page min-h-screen">
       <div className="mx-auto max-w-7xl px-5">
 
@@ -621,5 +652,6 @@ Please provide me with more details about my order.`
       </div>
       <BrandFooter />
     </div>
+    </>
   )
 }

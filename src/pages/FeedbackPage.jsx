@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { Star, MessageSquare, Send } from 'lucide-react'
 import BrandFooter from '../components/BrandFooter'
+import { Helmet } from 'react-helmet-async'
 
 export default function FeedbackPage() {
   const [orderNumber, setOrderNumber] = useState('')
@@ -48,8 +49,38 @@ export default function FeedbackPage() {
     }
   }
 
-  return (
-    <div className="feedback-page min-h-screen">
+ return (
+    <>
+      <Helmet>
+        <title>Customer Reviews | Aradhana Invitation</title>
+
+        <meta
+          name="description"
+          content="Read customer reviews and feedback about Aradhana Invitation's digital wedding, engagement, birthday and corporate invitation designs."
+        />
+
+        <link
+          rel="canonical"
+          href="https://aradhana-invitation.vercel.app/feedback"
+        />
+
+        <meta
+          property="og:title"
+          content="Customer Reviews | Aradhana Invitation"
+        />
+
+        <meta
+          property="og:description"
+          content="Discover customer experiences and reviews of Aradhana Invitation's digital invitations."
+        />
+
+        <meta
+          property="og:url"
+          content="https://aradhana-invitation.vercel.app/feedback"
+        />
+      </Helmet>
+
+      <div className="feedback-page min-h-screen">
       <div className="feedback-page-inner mx-auto max-w-5xl px-5">
         <header className="catalog-topbar">
           <Link to="/" className="catalog-brand" aria-label="Aradhana Invitation home">
@@ -192,5 +223,6 @@ export default function FeedbackPage() {
       </div>
       <BrandFooter />
     </div>
+    </>
   )
 }
