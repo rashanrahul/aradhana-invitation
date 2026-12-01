@@ -22,6 +22,15 @@ function InstagramMark() {
   )
 }
 
+function YouTubeMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="5" width="18" height="14" rx="4" />
+      <path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
 const socialLinks = [
   {
     label: 'Facebook',
@@ -40,6 +49,12 @@ const socialLinks = [
     detail: 'A little inspiration, daily',
     href: 'https://www.tiktok.com/@aradhanainvitationslk',
     icon: Music2,
+  },
+  {
+    label: 'YouTube',
+    detail: 'Watch our invitation videos',
+    href: 'https://www.youtube.com/@aradhanainvitations',
+    icon: YouTubeMark,
   },
 ]
 
