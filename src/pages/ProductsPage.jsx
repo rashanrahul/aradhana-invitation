@@ -27,6 +27,7 @@ const [loadError, setLoadError] = useState('')
 const [searchParams, setSearchParams] = useSearchParams()
 const categoryFromUrl = searchParams.get('category')
 const [selectedProduct, setSelectedProduct] = useState(null)
+const [selectedDescription, setSelectedDescription] = useState(null)
 const selectedCategory = categoryFromUrl || 'all'
   const [showCheckout, setShowCheckout] = useState(false)
 
@@ -115,6 +116,22 @@ const selectedCategory = categoryFromUrl || 'all'
   function closePreview() {
     setSelectedProduct(null)
   }
+
+  useEffect(() => {
+    if (!selectedDescription) return
+
+    const handleEscape = event => {
+      if (event.key === 'Escape') setSelectedDescription(null)
+    }
+
+    document.addEventListener('keydown', handleEscape)
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = ''
+    }
+  }, [selectedDescription])
 
   function addToCart(product) {
     setCart(current => {
@@ -364,9 +381,22 @@ Please provide more details.`
                     {product.name_en}
                   </h2>
 
-                  <p className="mt-2 line-clamp-2 text-sm text-gray-500">
-                    {product.description_en}
-                  </p>
+                  {(product.description_en || product.description_si) && (
+                    <div className="catalog-description mt-3">
+                      <p className="catalog-description-preview">
+                        {product.description_en || product.description_si}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDescription(product)}
+                        className="catalog-see-more"
+                        aria-label={`View details for ${product.name_en}`}
+                      >
+                        <span>Discover the details</span>
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
   <span className="catalog-price text-xl font-bold">
@@ -611,6 +641,73 @@ Please provide me with more details about my order.`
     </form>
   </div>
 ) : null}
+
+{selectedDescription && (
+  <div
+    className="catalog-description-backdrop fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6"
+    onClick={() => setSelectedDescription(null)}
+    role="presentation"
+  >
+    <div
+      className="catalog-description-modal relative max-h-[88vh] w-full max-w-2xl overflow-y-auto"
+      onClick={e => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="description-modal-title"
+    >
+      <button
+        type="button"
+        onClick={() => setSelectedDescription(null)}
+        className="catalog-description-close"
+        aria-label="Close description"
+      >
+        <X size={20} />
+      </button>
+
+      {selectedDescription.image_url && (
+        <div className="catalog-description-cover">
+          <img
+            src={selectedDescription.image_url}
+            alt={selectedDescription.name_en}
+          />
+        </div>
+      )}
+
+      <div className="catalog-description-content">
+        <p className="catalog-description-eyebrow">Invitation details</p>
+        <h2 id="description-modal-title" className="catalog-description-title">
+          {selectedDescription.name_en}
+        </h2>
+
+        {selectedDescription.description_en && (
+          <div className="catalog-description-language">
+            {selectedDescription.description_si && (
+              <p className="catalog-description-language-label">English</p>
+            )}
+            <p>{selectedDescription.description_en}</p>
+          </div>
+        )}
+
+        {selectedDescription.description_si && (
+          <div className="catalog-description-language catalog-description-sinhala">
+            {selectedDescription.description_en && (
+              <p className="catalog-description-language-label">සිංහල</p>
+            )}
+            <p>{selectedDescription.description_si}</p>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setSelectedDescription(null)}
+          className="catalog-description-done"
+        >
+          Back to invitations
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
     {selectedProduct && (
   <div
