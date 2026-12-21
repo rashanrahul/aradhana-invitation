@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import BrandFooter from '../components/BrandFooter'
 import { Helmet } from 'react-helmet-async'
@@ -15,6 +15,40 @@ import {
   Search,
 } from 'lucide-react'
 
+let youtubeIframeApiPromise
+
+function loadYouTubeIframeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT)
+
+  if (!youtubeIframeApiPromise) {
+    youtubeIframeApiPromise = new Promise((resolve, reject) => {
+      const previousReadyCallback = window.onYouTubeIframeAPIReady
+      const script =
+        document.querySelector('script[src="https://www.youtube.com/iframe_api"]') ||
+        document.createElement('script')
+
+      window.onYouTubeIframeAPIReady = () => {
+        window.onYouTubeIframeAPIReady = previousReadyCallback
+        resolve(window.YT)
+        previousReadyCallback?.()
+      }
+
+      script.onerror = () => {
+        window.onYouTubeIframeAPIReady = previousReadyCallback
+        youtubeIframeApiPromise = null
+        reject(new Error('Unable to load the YouTube player API.'))
+      }
+
+      if (!script.src) {
+        script.src = 'https://www.youtube.com/iframe_api'
+        script.async = true
+        document.head.appendChild(script)
+      }
+    })
+  }
+
+  return youtubeIframeApiPromise
+}
 
 export default function ProductsPage() {
 const [products, setProducts] = useState([])
@@ -28,6 +62,7 @@ const [searchParams, setSearchParams] = useSearchParams()
 const categoryFromUrl = searchParams.get('category')
 const [selectedProduct, setSelectedProduct] = useState(null)
 const [selectedDescription, setSelectedDescription] = useState(null)
+const previewFrameRef = useRef(null)
 const selectedCategory = categoryFromUrl || 'all'
   const [showCheckout, setShowCheckout] = useState(false)
 
@@ -116,6 +151,43 @@ const selectedCategory = categoryFromUrl || 'all'
   function closePreview() {
     setSelectedProduct(null)
   }
+
+  useEffect(() => {
+    if (!selectedProduct) return
+
+    let cancelled = false
+    let player
+    const previousBodyOverflow = document.body.style.overflow
+    const handlePreviewKeyDown = event => {
+      if (event.key === 'Escape') closePreview()
+    }
+
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', handlePreviewKeyDown)
+
+    loadYouTubeIframeApi()
+      .then(YT => {
+        if (cancelled || !previewFrameRef.current) return
+
+        player = new YT.Player(previewFrameRef.current, {
+          events: {
+            onStateChange: event => {
+              if (event.data === YT.PlayerState.ENDED) closePreview()
+            }
+          }
+        })
+      })
+      .catch(error => {
+        console.error('Unable to initialize the YouTube preview:', error)
+      })
+
+    return () => {
+      cancelled = true
+      player?.destroy()
+      document.body.style.overflow = previousBodyOverflow
+      document.removeEventListener('keydown', handlePreviewKeyDown)
+    }
+  }, [selectedProduct])
 
   useEffect(() => {
     if (!selectedDescription) return
@@ -711,37 +783,72 @@ Please provide me with more details about my order.`
 
     {selectedProduct && (
   <div
-    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
+    className="catalog-preview-backdrop fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
     onClick={closePreview}
+    role="presentation"
   >
     <div
-      className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-white p-3 shadow-2xl"
+      className="catalog-preview-modal w-full max-w-4xl overflow-hidden"
       onClick={e => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="preview-title"
     >
-      <div className="mb-3 flex items-center justify-between gap-3 px-2">
-        <h2 className="text-lg font-semibold text-gray-800">
-          {selectedProduct.name_en}
-        </h2>
-
+      <div className="catalog-preview-header">
+        <div className="catalog-preview-heading">
+          <span className="catalog-preview-eyebrow">
+            <Eye size={14} aria-hidden="true" />
+            Video preview
+          </span>
+          <h2 id="preview-title" className="catalog-preview-title">
+            {selectedProduct.name_en}
+          </h2>
+        </div>
         <button
+          type="button"
           onClick={closePreview}
-          className="rounded-full bg-gray-100 p-2 text-gray-700 hover:bg-gray-200"
+          className="catalog-preview-close"
           aria-label="Close video preview"
+          autoFocus
         >
           <X size={22} />
         </button>
       </div>
 
-      <video
-        key={selectedProduct.id}
-        src={selectedProduct.video_url}
-        autoPlay
-        playsInline
-        controls
-        preload="auto"
-        onEnded={closePreview}
-        className="max-h-[75vh] w-full rounded-xl bg-black"
-      />
+      <div className="catalog-preview-video">
+        <iframe
+          key={selectedProduct.id}
+          ref={previewFrameRef}
+          src={`${selectedProduct.video_url}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+          title={`${selectedProduct.name_en} Preview`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      </div>
+
+      <div className="catalog-preview-footer">
+        <div className="catalog-preview-product">
+          <span className="catalog-preview-price-label">Invitation price</span>
+          <strong>LKR {Number(selectedProduct.price).toLocaleString()}</strong>
+        </div>
+        <div className="catalog-preview-actions">
+          <p className="catalog-preview-hint">
+            Preview closes when the video ends · Press Esc to close
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              addToCart(selectedProduct)
+              closePreview()
+            }}
+            className="catalog-action catalog-preview-add"
+          >
+            <Plus size={17} aria-hidden="true" />
+            Add to cart
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 )}

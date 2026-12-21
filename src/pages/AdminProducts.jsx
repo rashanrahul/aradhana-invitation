@@ -7,6 +7,37 @@ import {
   Package, X, RefreshCw, Video, Play
 } from 'lucide-react'
 
+
+function getYouTubeEmbedUrl(url) {
+  if (!url.trim()) return ''
+
+  try {
+    const parsedUrl = new URL(url.trim())
+    let videoId = ''
+
+    if (parsedUrl.hostname === 'youtu.be') {
+      videoId = parsedUrl.pathname.slice(1).split('/')[0]
+    } else if (
+      ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(
+        parsedUrl.hostname
+      )
+    ) {
+      videoId =
+        parsedUrl.searchParams.get('v') ||
+        parsedUrl.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/)?.[2] ||
+        ''
+    }
+
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+      return null
+    }
+
+    return `https://www.youtube.com/embed/${videoId}`
+  } catch {
+    return null
+  }
+}
+
 export default function AdminProducts() {
   const navigate = useNavigate()
 
@@ -16,7 +47,6 @@ export default function AdminProducts() {
   const [saving, setSaving] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [imageFile, setImageFile] = useState(null)
-  const [videoFile, setVideoFile] = useState(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -106,13 +136,13 @@ export default function AdminProducts() {
     setForm(emptyForm)
     setEditingId(null)
     setImageFile(null)
-    setVideoFile(null)
+    
 
     const imageInput = document.getElementById('product-image')
-    const videoInput = document.getElementById('product-video')
+    
 
     if (imageInput) imageInput.value = ''
-    if (videoInput) videoInput.value = ''
+    
   }
 
   function editProduct(product) {
@@ -158,42 +188,7 @@ export default function AdminProducts() {
     return data.publicUrl
   }
 
-  async function uploadVideo() {
-    if (!videoFile) return form.video_url
-
-    const allowedTypes = [
-      'video/mp4',
-      'video/webm',
-      'video/quicktime'
-    ]
-
-    if (!allowedTypes.includes(videoFile.type)) {
-      throw new Error('Please select an MP4, WebM, or MOV video.')
-    }
-
-    if (videoFile.size > 100 * 1024 * 1024) {
-      throw new Error('Video size must be less than 100 MB.')
-    }
-
-    const extension = videoFile.name.split('.').pop().toLowerCase()
-    const fileName = `products/${crypto.randomUUID()}.${extension}`
-
-    const { error: uploadError } = await supabase.storage
-      .from('invitation-videos')
-      .upload(fileName, videoFile, {
-        cacheControl: '3600',
-        upsert: false,
-        contentType: videoFile.type
-      })
-
-    if (uploadError) throw uploadError
-
-    const { data } = supabase.storage
-      .from('invitation-videos')
-      .getPublicUrl(fileName)
-
-    return data.publicUrl
-  }
+  
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -214,8 +209,13 @@ export default function AdminProducts() {
         throw new Error('Please enter a valid product price.')
       }
 
-      const imageUrl = await uploadImage()
-      const videoUrl = await uploadVideo()
+      const videoUrl = getYouTubeEmbedUrl(form.video_url)
+
+if (form.video_url.trim() && !videoUrl) {
+  throw new Error('Please enter a valid YouTube video URL.')
+}
+
+const imageUrl = await uploadImage()
 
       const productData = {
         name_en: form.name_en.trim(),
@@ -485,56 +485,36 @@ export default function AdminProducts() {
             </div>
 
             {/* Product Video Upload */}
-            <div className="rounded-xl border border-dashed border-gray-300 p-4">
-              <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                <Video size={19} />
-                Product Preview Video
-              </label>
+            {/* YouTube Video URL */}
+<div className="rounded-xl border border-dashed border-gray-300 p-4">
+  <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+    <Video size={19} />
+    Product Preview Video (YouTube)
+  </label>
 
-              <p className="mb-3 text-sm text-gray-500">
-                Upload an MP4, WebM or MOV video. Maximum size: 100 MB.
-              </p>
+  <p className="mb-3 text-sm text-gray-500">
+    Paste your YouTube video link here. No video file upload required.
+  </p>
 
-              <input
-                id="product-video"
-                type="file"
-                accept="video/mp4,video/webm,video/quicktime"
-                onChange={e => setVideoFile(e.target.files?.[0] || null)}
-                className="w-full rounded-lg border bg-white p-3"
-              />
+  <input
+    type="url"
+    name="video_url"
+    value={form.video_url}
+    onChange={handleChange}
+    placeholder="https://www.youtube.com/watch?v=XXXXXXXXXXX"
+    className="w-full rounded-lg border bg-white p-3"
+  />
 
-              {videoFile && (
-                <div className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
-                  Selected video: {videoFile.name}
-                </div>
-              )}
+  <p className="mt-2 text-xs text-gray-500">
+    Supported: YouTube video links, Shorts and youtu.be links.
+  </p>
 
-              {!videoFile && form.video_url && (
-                <div className="mt-4">
-                  <p className="mb-2 text-sm font-medium text-green-700">
-                    <Play size={15} className="mr-1 inline" />
-                    Current video uploaded
-                  </p>
-
-                  <video
-                    src={form.video_url}
-                    controls
-                    preload="metadata"
-                    className="w-full max-w-md rounded-lg bg-black"
-                  />
-
-                  <p className="mt-2 text-xs text-gray-500">
-                    Select a new video above to replace the current video.
-                  </p>
-                </div>
-              )}
-
-              {videoFile && (
-                <p className="mt-2 text-xs text-gray-500">
-                  The selected video will replace the current video when you save.
-                </p>
-              )}
-            </div>
+  {form.video_url && (
+    <p className="mt-2 text-sm text-green-700">
+      YouTube link added. It will be saved when you submit the product.
+    </p>
+  )}
+</div>
 
             <label className="flex items-center gap-2">
               <input
