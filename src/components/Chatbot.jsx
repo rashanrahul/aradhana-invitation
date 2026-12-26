@@ -16,27 +16,39 @@ const questionKeywords = [
   },
   {
     id: 'track',
-    keywords: ['track', 'tracking', 'order status', 'where is my order', 'ඇණවුම track', 'තත්ත්වය', 'පරීක්ෂා']
+    keywords: ['track', 'tracking', 'order status', 'where is my order', 'ඇණවුම track', 'තත්ත්වය', 'පරීක්ෂා', 'order eka koheda', 'status eka']
   },
   {
     id: 'prices',
-    keywords: ['price', 'prices', 'cost', 'package', 'packages', 'මිල', 'ගණන්', 'පැකේජ']
+    keywords: ['price', 'prices', 'cost', 'how much', 'package', 'packages', 'මිල', 'ගණන්', 'පැකේජ', 'kiyada', 'kiyak', 'mila', 'ganan']
   },
   {
     id: 'order',
-    keywords: ['how to order', 'place an order', 'ordering', 'buy', 'order කරන', 'ඇණවුමක් දා', 'මිලදී']
+    keywords: ['how to order', 'place an order', 'ordering', 'checkout', 'cart', 'buy', 'order කරන', 'ඇණවුමක් දා', 'මිලදී', 'order karanna', 'order karanne', 'order ekak', 'ganna', 'gannada']
+  },
+  {
+    id: 'delivery',
+    keywords: ['delivery', 'deliver', 'shipping', 'print', 'hard copy', 'physical invitation', 'post', 'බෙදාහැරීම', 'මුද්‍රණ', 'ලබාදීම', 'gedarata', 'deliver krn', 'delivery krn']
+  },
+  {
+    id: 'payment',
+    keywords: ['payment', 'pay', 'paid', 'cash', 'card', 'bank transfer', 'ගෙවීම', 'ගෙවන්න', 'මුදල්', 'salli gew', 'pay kar']
+  },
+  {
+    id: 'customization',
+    keywords: ['custom', 'customize', 'customise', 'personalize', 'personalise', 'change design', 'text change', 'name change', 'edit', 'වෙනස්', 'අභිරුචි', 'custom kar', 'design eka wenas', 'text eka wenas', 'name eka wenas']
   },
   {
     id: 'wedding',
-    keywords: ['wedding', 'marriage', 'විවාහ', 'මංගල']
+    keywords: ['wedding', 'marriage', 'විවාහ', 'මංගල', 'vivaha', 'mangala']
   },
   {
     id: 'birthday',
-    keywords: ['birthday', 'උපන්දිනය', 'උපන්දින']
+    keywords: ['birthday', 'උපන්දිනය', 'උපන්දින', 'upandina']
   },
   {
     id: 'engagement',
-    keywords: ['engagement', 'විවාහ ගිවිස', 'ගිවිස ගැනීම']
+    keywords: ['engagement', 'විවාහ ගිවිස', 'ගිවිස ගැනීම', 'engagement ekata']
   },
   {
     id: 'corporate',
@@ -45,6 +57,10 @@ const questionKeywords = [
   {
     id: 'special',
     keywords: ['special event', 'other event', 'anniversary', 'විශේෂ අවස්ථා', 'සංවත්සර']
+  },
+  {
+    id: 'designs',
+    keywords: ['design', 'invitations', 'invitation', 'catalog', 'collection', 'video invite', 'digital invite', 'ආරාධනා', 'design thiyen', 'design monawada']
   },
   {
     id: 'feedback',
@@ -56,19 +72,49 @@ const questionKeywords = [
   }
 ]
 
+const getWelcomeMessage = (language, date = new Date()) => {
+  const hour = date.getHours()
+  const timeOfDay = hour >= 5 && hour < 12
+    ? 'morning'
+    : hour >= 12 && hour < 17
+      ? 'afternoon'
+      : hour >= 17 && hour < 22
+        ? 'evening'
+        : 'night'
+
+  const greetings = {
+    en: {
+      morning:
+        'Good Morning! ☀️ Welcome to Aradhana Invitations. How can I make your special day more beautiful today?',
+      afternoon:
+        "Good Afternoon! 🌸 Welcome to Aradhana Invitations. Looking for a beautiful digital invitation? We're happy to help you!",
+      evening:
+        'Good Evening! 💖 Welcome to Aradhana Invitations. Thank you for visiting us. What kind of invitation are you looking for today?',
+      night:
+        "Hello! 🌙 Welcome to Aradhana Invitations. We're happy to assist you. Feel free to tell us what you're looking for, and we'll do our best to help!"
+    },
+    si: {
+      morning:
+        'සුබ උදෑසනක්! ☀️ Aradhana Invitations වෙත සාදරයෙන් පිළිගනිමු. අද ඔබගේ විශේෂ දිනය තවත් සුන්දර කරගැනීමට අපට ඔබට සහාය විය හැක්කේ කෙසේද?',
+      afternoon:
+        'සුබ දහවලක්! 🌸 Aradhana Invitations වෙත සාදරයෙන් පිළිගනිමු. ඔබට අලංකාර Digital Invitation එකක් අවශ්‍යද? අපි ඔබට සහාය වීමට සතුටුයි!',
+      evening:
+        'සුබ සන්ධ්‍යාවක්! 💖 Aradhana Invitations වෙත සාදරයෙන් පිළිගනිමු. අපව තෝරාගැනීම ගැන ස්තුතියි. අද ඔබට අවශ්‍ය කුමන ආකාරයේ ආරාධනා පත්‍රයක්ද?',
+      night:
+        'ආයුබෝවන්! 🌙 Aradhana Invitations වෙත සාදරයෙන් පිළිගනිමු. ඔබට සහාය වීමට අපි සතුටුයි. ඔබට අවශ්‍ය දේ අපට කියන්න. අපි උපරිමයෙන් සහාය වන්නම්!'
+    }
+  }
+
+  return greetings[language][timeOfDay]
+}
+
 export default function Chatbot() {
   const navigate = useNavigate()
 
   const [isOpen, setIsOpen] = useState(false)
   const [language, setLanguage] = useState('en')
   const [draft, setDraft] = useState('')
-
-  const [messages, setMessages] = useState([
-    {
-      sender: 'bot',
-      text: 'Hello! 👋 Welcome to Aradhana Invitation. How can I help you today?'
-    }
-  ])
+  const [messages, setMessages] = useState([])
 
   const messagesEndRef = useRef(null)
 
@@ -81,9 +127,6 @@ export default function Chatbot() {
   // Chatbot questions and answers
   const content = {
     en: {
-      welcome:
-        'Hello! 👋 Welcome to Aradhana Invitation. How can I help you today?',
-
       questions: [
         {
           id: 'wedding',
@@ -129,13 +172,45 @@ export default function Chatbot() {
           id: 'prices',
           label: 'Prices & Packages',
           answer:
-            '💰 Our prices depend on the selected invitation design and package. Contact us through WhatsApp for more details.'
+            '💰 Each invitation listing shows its current price in LKR. Browse the collection to compare designs and prices. For a specific design or package question, contact us on WhatsApp.',
+          link: '/products',
+          linkLabel: 'Browse Designs & Prices →'
+        },
+        {
+          id: 'designs',
+          label: 'Browse Designs',
+          answer:
+            '✨ Browse available invitations by category or search by name. Each design includes its details and price; some designs also have a preview. Use WhatsApp Inquiry on a product if you need more information.',
+          link: '/products',
+          linkLabel: 'Explore Invitations →'
+        },
+        {
+          id: 'customization',
+          label: 'Customisation',
+          answer:
+            '🎨 Customisation options can depend on the invitation design. Open the design details or use its WhatsApp Inquiry button to confirm what can be changed before ordering.',
+          link: '/products',
+          linkLabel: 'View Designs →'
+        },
+        {
+          id: 'delivery',
+          label: 'Delivery & Printing',
+          answer:
+            '📩 Our website lists digital invitations. Physical printing, shipping and delivery times are not specified on the site, so please confirm availability with us on WhatsApp before ordering.'
+        },
+        {
+          id: 'payment',
+          label: 'Payment',
+          answer:
+            '💳 Online payment is not required to submit an order on the website. Please contact us on WhatsApp to confirm payment arrangements.'
         },
         {
           id: 'order',
           label: 'How to Order?',
           answer:
-            '🛍️ Choose your favourite invitation, add it to your cart and submit your order. Online payment is not required.'
+            '🛍️ Choose a design, tap Add, then proceed to checkout and enter your name and phone number to submit the order. The website does not require online payment, and your tracking number will be shown after submission.',
+          link: '/products',
+          linkLabel: 'Start an Order →'
         },
         {
           id: 'track',
@@ -172,9 +247,6 @@ export default function Chatbot() {
     },
 
     si: {
-      welcome:
-        'ආයුබෝවන්! 👋 Aradhana Invitation වෙත සාදරයෙන් පිළිගනිමු. ඔබට අපගෙන් ලබාගැනීමට අවශ්‍ය සහාය කුමක්ද?',
-
       questions: [
         {
           id: 'wedding',
@@ -220,13 +292,45 @@ export default function Chatbot() {
           id: 'prices',
           label: 'මිල ගණන් සහ පැකේජ',
           answer:
-            '💰 Invitation එකේ Design එක සහ Package එක අනුව මිල වෙනස් වෙනවා. වැඩි විස්තර සඳහා WhatsApp හරහා අපව සම්බන්ධ කරගන්න.'
+            '💰 සෑම Invitation එකකම වත්මන් මිල LKR වලින් එහි විස්තර සමඟ පෙන්වනවා. Designs සහ මිල ගණන් බලන්න. විශේෂ පැකේජයක් ගැන දැනගැනීමට WhatsApp හරහා අපව අමතන්න.',
+          link: '/products',
+          linkLabel: 'Designs සහ මිල ගණන් බලන්න →'
+        },
+        {
+          id: 'designs',
+          label: 'Designs බලන්න',
+          answer:
+            '✨ Category එකක් තෝරා හෝ නමක් Search කරලා දැනට තිබෙන Invitations බලන්න පුළුවන්. සෑම Design එකකම විස්තර සහ මිල පෙන්වන අතර සමහර ඒවා Preview කරන්නත් පුළුවන්. වැඩි විස්තර සඳහා ඒ Design එකේ WhatsApp Inquiry භාවිතා කරන්න.',
+          link: '/products',
+          linkLabel: 'Invitations බලන්න →'
+        },
+        {
+          id: 'customization',
+          label: 'Design වෙනස් කිරීම',
+          answer:
+            '🎨 Design එක අනුව වෙනස් කළ හැකි දේවල් වෙනස් විය හැකියි. Order කිරීමට පෙර ඒ Design එකේ විස්තර බලන්න හෝ WhatsApp Inquiry හරහා තහවුරු කරගන්න.',
+          link: '/products',
+          linkLabel: 'Designs බලන්න →'
+        },
+        {
+          id: 'delivery',
+          label: 'Delivery සහ මුද්‍රණය',
+          answer:
+            '📩 Website එකේ දැනට Digital Invitations ලැයිස්තුගත කර තිබෙනවා. Printed invitations, shipping සහ delivery කාලය ගැන තොරතුරු වෙබ් අඩවියේ සඳහන් නැහැ. Order කිරීමට පෙර WhatsApp හරහා තහවුරු කරගන්න.'
+        },
+        {
+          id: 'payment',
+          label: 'ගෙවීම්',
+          answer:
+            '💳 Website එකෙන් Order එක Submit කිරීමට Online Payment අවශ්‍ය නැහැ. ගෙවීම් ක්‍රම ගැන WhatsApp හරහා අපෙන් තහවුරු කරගන්න.'
         },
         {
           id: 'order',
           label: 'ඇණවුමක් දාන්නේ කොහොමද?',
           answer:
-            '🛍️ ඔබ කැමති Invitation එක තෝරා Cart එකට එකතු කර Order එක Submit කරන්න. Online Payment අවශ්‍ය නැහැ.'
+            '🛍️ කැමති Design එක තෝරා Add කරන්න. ඉන්පසු Cart එකෙන් Checkout වෙත ගොස් ඔබගේ නම සහ දුරකථන අංකය ලබාදී Order එක Submit කරන්න. Online Payment අවශ්‍ය නැහැ. Submit කළාට පසු Tracking Number එක පෙන්වනවා.',
+          link: '/products',
+          linkLabel: 'Order එකක් ආරම්භ කරන්න →'
         },
         {
           id: 'track',
@@ -339,7 +443,7 @@ export default function Chatbot() {
     setMessages([
       {
         sender: 'bot',
-        text: currentContent.welcome
+        text: getWelcomeMessage(language)
       }
     ])
   }
@@ -351,9 +455,21 @@ export default function Chatbot() {
     setMessages([
       {
         sender: 'bot',
-        text: content[lang].welcome
+        text: getWelcomeMessage(lang)
       }
     ])
+  }
+
+  const toggleChat = () => {
+    if (!isOpen && messages.length === 0) {
+      setMessages([
+        {
+          sender: 'bot',
+          text: getWelcomeMessage(language)
+        }
+      ])
+    }
+    setIsOpen(!isOpen)
   }
 
   return (
@@ -361,7 +477,7 @@ export default function Chatbot() {
       {/* Chatbot Floating Button */}
 
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggleChat}
         className="fixed bottom-6 right-6 z-50 bg-pink-600 text-white p-4 rounded-full shadow-xl hover:bg-pink-700 transition-all duration-300 hover:scale-110"
         aria-label="Open chatbot"
       >
