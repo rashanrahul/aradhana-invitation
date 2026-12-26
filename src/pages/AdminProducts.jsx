@@ -1,10 +1,10 @@
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useNavigate } from 'react-router-dom'
 import {
   Plus, Pencil, Trash2, ImagePlus, ArrowLeft,
-  Package, X, RefreshCw, Video, Play
+  Package, X, RefreshCw, Video
 } from 'lucide-react'
 
 
@@ -64,37 +64,7 @@ export default function AdminProducts() {
 
   const [form, setForm] = useState(emptyForm)
 
-  useEffect(() => {
-    checkAdmin()
-  }, [])
-
-  async function checkAdmin() {
-    const { data: { user }, error } = await supabase.auth.getUser()
-
-    if (error || !user) {
-      navigate('/admin')
-      return
-    }
-
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-
-    if (profileError || profile?.role !== 'admin') {
-      await supabase.auth.signOut()
-      navigate('/admin')
-      return
-    }
-
-    await fetchData()
-  }
-
-  async function fetchData() {
-    setLoading(true)
-    setError('')
-
+  const fetchData = useCallback(async () => {
     const [productResult, categoryResult] = await Promise.all([
       supabase
         .from('products')
@@ -121,7 +91,41 @@ export default function AdminProducts() {
     }
 
     setLoading(false)
-  }
+  }, [])
+
+  useEffect(() => {
+    let mounted = true
+
+    async function initializeAdmin() {
+      const { data: { user }, error } = await supabase.auth.getUser()
+      if (!mounted) return
+
+      if (error || !user) {
+        navigate('/admin')
+        return
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+      if (!mounted) return
+
+      if (profileError || profile?.role !== 'admin') {
+        await supabase.auth.signOut()
+        if (mounted) navigate('/admin')
+        return
+      }
+
+      await fetchData()
+    }
+
+    initializeAdmin()
+    return () => {
+      mounted = false
+    }
+  }, [fetchData, navigate])
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
@@ -226,8 +230,7 @@ const imageUrl = await uploadImage()
         price: Number(form.price),
         image_url: imageUrl || null,
         video_url: videoUrl || null,
-        is_active: form.is_active,
-        updated_at: new Date().toISOString()
+        is_active: form.is_active
       }
 
       let result

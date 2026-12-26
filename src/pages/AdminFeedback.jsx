@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { Star, Check, X, Trash2, MessageSquare, RefreshCw } from 'lucide-react'
 
@@ -9,7 +9,7 @@ export default function AdminFeedback() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  async function fetchFeedbacks() {
+  const fetchFeedbacks = useCallback(async () => {
     setLoading(true)
     setError('')
 
@@ -25,21 +25,41 @@ export default function AdminFeedback() {
     }
 
     setLoading(false)
-  }
+  }, [])
 
   useEffect(() => {
-    fetchFeedbacks()
+    let mounted = true
+
+    async function loadFeedbacks() {
+      const { data, error } = await supabase
+        .from('customer_feedback')
+        .select('id, order_id, customer_name, rating, message, status, created_at')
+        .order('created_at', { ascending: false })
+
+      if (!mounted) return
+
+      if (error) {
+        setError(error.message)
+      } else {
+        setFeedbacks(data || [])
+      }
+
+      setLoading(false)
+    }
+
+    loadFeedbacks()
 
     const channel = supabase
       .channel('admin-customer-feedback')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'customer_feedback' },
-        fetchFeedbacks
+        loadFeedbacks
       )
       .subscribe()
 
     return () => {
+      mounted = false
       supabase.removeChannel(channel)
     }
   }, [])

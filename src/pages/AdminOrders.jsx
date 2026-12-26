@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -8,8 +8,7 @@ import {
   Search,
   ShoppingBag,
   Eye,
-  X,
-  Package
+  X
 } from 'lucide-react'
 
 const ORDER_STATUSES = [
@@ -32,38 +31,7 @@ export default function AdminOrders() {
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [updatingId, setUpdatingId] = useState(null)
 
-  useEffect(() => {
-    checkAdmin()
-  }, [])
-
-  async function checkAdmin() {
-    const { data: { user }, error: authError } =
-      await supabase.auth.getUser()
-
-    if (authError || !user) {
-      navigate('/admin')
-      return
-    }
-
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-
-    if (profileError || profile?.role !== 'admin') {
-      await supabase.auth.signOut()
-      navigate('/admin')
-      return
-    }
-
-    fetchOrders()
-  }
-
-  async function fetchOrders() {
-    setLoading(true)
-    setError('')
-
+  const fetchOrders = useCallback(async () => {
     const { data, error } = await supabase
       .from('orders')
       .select(`
@@ -84,7 +52,42 @@ export default function AdminOrders() {
     }
 
     setLoading(false)
-  }
+  }, [])
+
+  useEffect(() => {
+    let mounted = true
+
+    async function initializeAdmin() {
+      const { data: { user }, error: authError } =
+        await supabase.auth.getUser()
+      if (!mounted) return
+
+      if (authError || !user) {
+        navigate('/admin')
+        return
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+      if (!mounted) return
+
+      if (profileError || profile?.role !== 'admin') {
+        await supabase.auth.signOut()
+        if (mounted) navigate('/admin')
+        return
+      }
+
+      await fetchOrders()
+    }
+
+    initializeAdmin()
+    return () => {
+      mounted = false
+    }
+  }, [fetchOrders, navigate])
 
   async function updateOrderStatus(orderId, newStatus) {
     setUpdatingId(orderId)
