@@ -8,6 +8,8 @@ import ProductsPage from './pages/ProductsPage'
 import TrackOrder from './pages/TrackOrder'
 import WhatsAppButton from './components/WhatsAppButton'
 import FeedbackPage from './pages/FeedbackPage'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import TermsConditions from './pages/TermsConditions'
 import AdminFeedback from './pages/AdminFeedback'
 import CustomerFeedbackSection from './components/CustomerFeedbackSection'
 import BrandFooter from './components/BrandFooter'
@@ -513,6 +515,10 @@ function App() {
         <Route path="/products" element={<ProductsPage />} />
 
         <Route path="/feedback" element={<FeedbackPage />} />
+
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+
+        <Route path="/terms-and-conditions" element={<TermsConditions />} />
 
         <Route
   path="/admin/feedback"

@@ -111,9 +111,17 @@ export default function BrandFooter() {
         </div>
 
         <div className="brand-footer-bottom">
-          <span>© {currentYear} Aradhana Invitation. All rights reserved.</span>
-          <span className="brand-footer-signoff">Made with care for your celebrations <Music2 size={14} /></span>
-        </div>
+  <span>© {currentYear} Aradhana Invitation. All rights reserved.</span>
+
+  <div className="brand-footer-legal">
+    <Link to="/privacy-policy">Privacy Policy</Link>
+    <Link to="/terms-and-conditions">Terms & Conditions</Link>
+  </div>
+
+  <span className="brand-footer-signoff">
+    Made with care for your celebrations <Music2 size={14} />
+  </span>
+</div>
       </div>
     </footer>
   )
